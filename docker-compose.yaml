@@ -1,0 +1,51 @@
+# ShareX Gateway Docker Compose
+# Run the API in a container with in-memory wallet management
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sharex-gateway-api
+    environment:
+      # Server Configuration
+      API_HTTP_HOST: 0.0.0.0
+      API_HTTP_PORT: 3000
+      API_LOG_DIR: /app/data/logs
+
+      # API Keys (comma-separated, optional)
+      # API_KEYS: your-api-key-1,your-api-key-2
+
+      # Wallet Derivation (REQUIRED - set these in .env file)
+      MASTER_MNEMONIC: ${MASTER_MNEMONIC}
+      DEVICE_REGISTRY_PATH: /app/data/device.csv
+
+      # Blockchain Configuration (REQUIRED - set these in .env file)
+      OPBNB_RPC_URL: ${OPBNB_RPC_URL}
+      DESHARE_CONTRACT_ADDRESS: ${DESHARE_CONTRACT_ADDRESS}
+
+      # Logging
+      RUST_LOG: info
+    ports:
+      - "3000:3000"
+    volumes:
+      # Mount device registry and logs
+      - ./data/device.csv:/app/data/device.csv:ro
+      - gateway_logs:/app/data/logs
+    networks:
+      - sharex-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  gateway_logs:
+    driver: local
+
+networks:
+  sharex-network:
+    driver: bridge

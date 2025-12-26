@@ -1,0 +1,39 @@
+[package]
+name = "blockchain"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true }
+
+# Error handling
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+
+# Serialization
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+# Blockchain - Alloy with full features for opBNB support
+alloy = { version = "0.6", features = [
+    "full",
+    "node-bindings",
+    "rpc-types",
+    "signers",
+    "providers",
+    "contract",
+    "sol-types",
+] }
+
+# Hex encoding/decoding
+hex = "0.4"
+
+# HTTP client (needed for URL parsing)
+reqwest = "0.12"
+
+# Logging
+tracing = { workspace = true }
+
+# Date/time
+chrono = { workspace = true }

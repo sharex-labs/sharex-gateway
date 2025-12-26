@@ -1,0 +1,21 @@
+[package]
+name = "wallet-manager"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+alloy = { version = "0.6", features = [
+    "full",
+    "node-bindings",
+    "rpc-types",
+    "signers",
+] }
+anyhow = { workspace = true }
+chrono = { workspace = true }
+coins-bip32 = "0.8"
+coins-bip39 = { version = "0.8", features = ["english"] }
+hex = "0.4"
+k256 = { version = "0.13", features = ["ecdsa"] }
+rand = "0.8"
+rayon = "1.10"
+tracing = { workspace = true }
