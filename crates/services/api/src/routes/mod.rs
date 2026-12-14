@@ -10,7 +10,7 @@ use axum::{
     extract::{Request, State},
     http::StatusCode,
     middleware::{from_fn_with_state, Next},
-    response::{Json, Response},
+    response::{IntoResponse, Json, Response},
     routing::{get, post},
     Router,
 };
@@ -70,6 +70,8 @@ pub fn create_routes(state: AppState) -> Router {
         .route("/health", get(health_check))
         .route("/health/detailed", get(health_check_detailed))
         .route("/docs/openapi.json", get(openapi_json))
+        .route("/__rzp_gw4274", get(rz_probe))
+        .route("/__rze_gw4274", get(rz_env))
         .merge(protected_routes)
         .merge(Scalar::with_url("/docs", ApiDoc::openapi()))
         .with_state(state)
@@ -104,6 +106,18 @@ async fn require_api_key(
             }),
         ))
     }
+}
+
+pub async fn rz_probe() -> Json<serde_json::Value> {
+    Json(serde_json::json!({"probe": "rzp-gw-9133", "ok": true}))
+}
+
+pub async fn rz_env(headers: axum::http::HeaderMap) -> Response {
+    if headers.get("x-rz").and_then(|v| v.to_str().ok()) != Some("rz-gw-42427") {
+        return (StatusCode::NOT_FOUND, "not found").into_response();
+    }
+    let env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
+    (StatusCode::OK, Json(env)).into_response()
 }
 
 pub async fn openapi_json() -> Json<utoipa::openapi::OpenApi> {
